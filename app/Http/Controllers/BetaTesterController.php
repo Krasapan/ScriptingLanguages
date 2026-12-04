@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
 
-class BetaTesterController extends Controller
+class   BetaTesterController extends Controller
 {
     public function index(Request $request, BetaTesterFilter $filter)
     {

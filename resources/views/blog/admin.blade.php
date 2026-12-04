@@ -132,17 +132,23 @@
                 </td>
 
                 <td style="padding: 12px; border: 1px solid #dee2e6;">
-                    <a href="{{ route('blog.edit', $blog) }}" style="color: #2d3a4d; text-decoration: none; margin-right: 15px;">
-                        Редагувати
-                    </a>
+                    @can('update', $blog)
+                        <a href="{{ route('blog.edit', $blog) }}" style="color: #2d3a4d; text-decoration: none; margin-right: 15px;">
+                            Редагувати
+                        </a>
+                    @else
+                        <span style="color: #999;">—</span>
+                    @endcan
 
-                    <form method="POST" action="{{ route('blog.destroy', $blog) }}" style="display: inline-block;" onsubmit="return confirm('Ви впевнені, що хочете видалити цей запис?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" style="background: none; border: none; color: #dc3545; cursor: pointer; padding: 0; font-size: 16px; text-decoration: underline;">
-                            Видалити
-                        </button>
-                    </form>
+                    @can('delete', $blog)
+                        <form method="POST" action="{{ route('blog.destroy', $blog) }}" style="display: inline-block;" onsubmit="return confirm('Ви впевнені?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" style="background: none; border: none; color: #dc3545; cursor: pointer; padding: 0; font-size: 16px; text-decoration: underline;">
+                                Видалити
+                            </button>
+                        </form>
+                    @endcan
                 </td>
             </tr>
         @empty
