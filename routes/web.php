@@ -7,6 +7,7 @@ use App\Http\Middleware\TrackVisit;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FilterController;
+use App\Http\Controllers\UserController;
 
 Route::get('/', [SiteController::class, 'index'])->name('home');
 Route::get('/say/{message?}', [SiteController::class, 'say'])->name('site.say');
@@ -22,15 +23,19 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 
 // --- ЗАХИЩЕНІ МАРШРУТИ (тільки для авторизованих) ---
 Route::middleware('auth')->group(function () {
-
-    // Особистий кабінет (Dashboard)
+    // Особистий кабінет (Dashboard) - доступний всім авторизованим
     Route::get('/dashboard', function () {
-        $blogs = auth()->user()->blogs()->orderByDesc('dt_created')->get();
+        $user = auth()->user();
+        if ($user->hasRole('admin')) {
+            $totalBlogs = \App\Models\Blog::count();
+            $totalAuthors = \App\Models\User::role('author')->count();
+            return view('dashboard', compact('totalBlogs', 'totalAuthors'));
+        }
+        $blogs = $user->blogs()->orderByDesc('dt_created')->get();
         return view('dashboard', compact('blogs'));
     })->name('dashboard');
 
-    // Адміністрування блогу
-    // ВАЖЛИВО: специфічні маршрути (admin, create, edit) мають бути ДО динамічного {blog}
+    // Блог (доступний авторам та адмінам)
     Route::get('/blog/admin', [BlogController::class, 'admin'])->name('blog.admin');
     Route::get('/blog/create', [BlogController::class, 'create'])->name('blog.create');
     Route::post('/blog', [BlogController::class, 'store'])->name('blog.store');
@@ -40,15 +45,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/blog/{blog}/tags', [BlogController::class, 'tags'])->name('blog.tags');
     Route::post('/blog/{blog}/tags', [BlogController::class, 'tagsStore'])->name('blog.tags.store');
 
-    // Бета-тестувальники
-    Route::resource('beta-testers', BetaTesterController::class);
+    // --- ТІЛЬКИ ДЛЯ АДМІНІСТРАТОРІВ ---
+    Route::middleware('role:admin')->group(function () {
+        // Бета-тестувальники
+        Route::resource('beta-testers', BetaTesterController::class);
 
-    // Довідник міток
-    Route::resource('filters', FilterController::class)->except(['show']);
+        // Довідник міток
+        Route::resource('filters', FilterController::class)->except(['show']);
 
-    // Статистика
-    Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
-    Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+        // Статистика
+        Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
+        Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+
+        // Керування користувачами (Додаткове завдання)
+        Route::resource('users', UserController::class)->only(['index', 'edit', 'update']);
+    });
 });
 
 // --- ДИНАМІЧНІ ПУБЛІЧНІ МАРШРУТИ (мають бути в САМОМУ КІНЦІ) ---

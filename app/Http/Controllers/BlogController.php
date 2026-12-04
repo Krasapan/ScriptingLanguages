@@ -61,6 +61,7 @@ class BlogController extends Controller
 
     public function store(BlogRequest $request)
     {
+        $this->authorize('create', Blog::class);
         $data = $request->validated();
         $blog = Blog::create(Arr::except($data, ['filters']) + ['user_id' => auth()->id()]);
         $blog->filters()->sync($data['filters'] ?? []);
@@ -77,6 +78,7 @@ class BlogController extends Controller
     // Форма редагування
     public function edit(Blog $blog)
     {
+        $this->authorize('update', $blog);
         $blog->load('filters');
         return view('blog.edit', [
             'blog' => $blog,
@@ -89,6 +91,7 @@ class BlogController extends Controller
     // Збереження змін
     public function update(BlogRequest $request, Blog $blog)
     {
+        $this->authorize('update', $blog);
         $data = $request->validated();
         $blog->update(Arr::except($data, ['filters']));
         $blog->filters()->sync($data['filters'] ?? []);
@@ -98,6 +101,7 @@ class BlogController extends Controller
     // Видалення запису
     public function destroy(Blog $blog)
     {
+        $this->authorize('delete', $blog);
         $blog->delete();
 
         // Повертаємо в адмінку, бо звідти найчастіше видаляють
