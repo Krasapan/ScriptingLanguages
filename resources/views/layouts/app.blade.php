@@ -224,10 +224,14 @@
 
     @auth
         <a href="{{ route('dashboard') }}">Особистий кабінет</a>
-        <a href="{{ route('blog.admin') }}">Адмінка блогу</a>
+        <a href="{{ route('blog.admin') }}">Блог (Адмінка)</a>
+
+        @role('admin')
         <a href="{{ route('beta-testers.index') }}">Бета-тестери</a>
         <a href="{{ route('filters.index') }}">Мітки</a>
         <a href="{{ route('stats.pages') }}">Статистика</a>
+        <a href="{{ route('users.index') }}">Користувачі</a>
+        @endrole
     @endauth
 
     {{-- Блок з мовою та профілем, притиснутий до правого краю --}}

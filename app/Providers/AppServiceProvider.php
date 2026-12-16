@@ -3,7 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Pagination\Paginator; // <--- Не забудьте імпортувати
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +15,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Примусово використовуємо просту/сумісну пагінацію без зламаного Tailwind
-        //Paginator::useBootstrapFive();
+        // Глобальне правило: адміністратор може все
+        Gate::before(function ($user, string $ability) {
+            return $user->hasRole('admin') ? true : null; // Важливо повертати null, а не false!
+        });
     }
 }
